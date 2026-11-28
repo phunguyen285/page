@@ -398,8 +398,12 @@
     .foot-in{display:flex;flex-direction:column;gap:2px;padding-top:14px;padding-bottom:14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
     .foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;transition:color .2s var(--ease)}
     .foot a:hover{color:var(--ink)}
+    .updated{display:block;white-space:nowrap}
+    .updated .sep{display:none}
     @media (min-width:768px){
       .foot-in{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;min-height:52px;padding-top:0;padding-bottom:0}
+      .updated{display:inline}
+      .updated .sep{display:inline}
     }
 
     .noscript{margin:0;padding:12px var(--gutter);border-bottom:1px solid var(--hair);font-size:14px;color:var(--body)}
@@ -649,7 +653,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>&copy; <span id="yr">2026</span> Phu Nguyen · Berlin School of Economics and Law</p>
+    <p>&copy; <span id="yr">2026</span> Phu Nguyen · Berlin School of Economics and Law<span class="updated" id="updated" hidden><span class="sep" aria-hidden="true"> · </span>Last updated <time id="updated-date"></time></span></p>
     <p><a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a></p>
   </div>
 </footer>
@@ -1633,9 +1637,53 @@ function figure(cvs) {
 }
 
 try { refigure = figure($('figure')) || refigure; } catch (e) { console.warn('Background figure unavailable', e); }
+/* ═══════════════════════════════════════════════════════
+   LAST UPDATED
+   The date GitHub Pages last published the site, read from
+   the page's own Last-Modified header — so it is never out
+   of date and nobody has to remember to change it.
+
+   Read from the header itself, not from document.lastModified:
+   that falls back to the CURRENT time when the header is
+   missing, which would show today's date on every visit. If
+   the date cannot be read, the footer simply leaves it out.
+
+   The date is the publisher's calendar day (Berlin), written
+   with its own month names so it reads the same everywhere —
+   "28 Nov 2026", never 11/28 or 28/11.
+═══════════════════════════════════════════════════════ */
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function berlinDay(date) {
+  try {
+    var parts = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(date).forEach(function (p) { parts[p.type] = p.value; });
+    if (parts.year && parts.month && parts.day) return { y: +parts.year, m: +parts.month, d: +parts.day };
+  } catch (e) {}
+  return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
+}
+
+function initUpdated() {
+  var box = $('updated'), out = $('updated-date');
+  if (!box || !out || !window.fetch) return;
+  fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' })
+    .then(function (r) {
+      var raw = r.ok && r.headers.get('Last-Modified');
+      var date = raw ? new Date(raw) : null;
+      if (!date || isNaN(date.getTime())) return;
+      var day = berlinDay(date);
+      out.textContent = day.d + ' ' + MONTHS[day.m - 1] + ' ' + day.y;
+      out.setAttribute('datetime', day.y + '-' + ('0' + day.m).slice(-2) + '-' + ('0' + day.d).slice(-2));
+      box.hidden = false;
+    })
+    .catch(function () {});
+}
+
 route(true);
 init();
 initEvent();
+initUpdated();
 
 })();
 </script>
