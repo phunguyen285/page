@@ -1127,11 +1127,13 @@ function renderPublications(entries) {
     (byKw[kw] = byKw[kw] || []).push(e);
   });
 
+  // The CV's sections, in the CV's order (main.tex).
   var sections = [
+    { kw:'J', group:'journal', prefix:'J', label:'Journal articles',     heading:'Journal articles' },
     { kw:'R', group:'working', prefix:'W', label:'Working papers',       heading:'Working papers' },
     { kw:'C', group:'conf',    prefix:'C', label:'Conference',           heading:'Peer-reviewed conference proceedings' },
-    { kw:'B', group:'book',    prefix:'B', label:'Books &amp; chapters', heading:'Books &amp; book chapters' },
-    { kw:'T', group:'talk',    prefix:'T', label:'Presentations',        heading:'Presentations' }
+    { kw:'T', group:'talk',    prefix:'T', label:'Presentations',        heading:'Presentations' },
+    { kw:'B', group:'book',    prefix:'B', label:'Books &amp; chapters', heading:'Books &amp; book chapters' }
   ];
 
   var avail = sections.filter(function (s) { return (byKw[s.kw] || []).length; });
@@ -1143,7 +1145,10 @@ function renderPublications(entries) {
       }).join('');
 
   var groups = avail.map(function (s) {
-    var list = byKw[s.kw].slice().sort(function (a, b) { return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0); });
+    // In the order written in ref.bib — the CV uses that order too (sorting=none), so the numbers match.
+    // Books before chapters, as the CV prints them.
+    var list = byKw[s.kw].slice();
+    if (s.kw === 'B') list = list.filter(function (e) { return e.type !== 'inbook'; }).concat(list.filter(function (e) { return e.type === 'inbook'; }));
     return '<section class="group" data-group="' + s.group + '">'
       + '<div class="group-head"><h2 class="group-title">' + s.heading + '</h2>'
       + '<span class="count" aria-label="' + list.length + ' entries">' + list.length + '</span></div>'
