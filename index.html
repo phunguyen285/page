@@ -357,6 +357,8 @@
     .dash li + li{margin-top:5px}
     .dash li::before{content:"–";position:absolute;left:0;color:var(--muted)}
     .dash .meta{font-size:15.5px;color:var(--soft)}
+    .dash .sub{display:block;margin-top:1px}
+    .nobr{white-space:nowrap}
     .dash a{font-weight:600}
     @media (pointer:coarse){
       /* A list of links, tapped with a finger: each line gets its 44px. */
@@ -506,7 +508,7 @@
         </section>
         <section class="row" aria-labelledby="k-projects">
           <h2 class="row-key" id="k-projects">Projects</h2>
-          <div class="row-body"><ul class="dash dash-links" id="projects-home"></ul></div>
+          <div class="row-body"><ul class="dash dash-links" id="projects-home"><li class="note">Loading…</li></ul></div>
         </section>
       </div>
     </div>
@@ -532,7 +534,7 @@
       <header class="page-head">
         <h1 class="title" id="h-projects" tabindex="-1">Projects</h1>
       </header>
-      <ul class="rows" id="projects-content"></ul>
+      <ul class="rows" id="projects-content"><li class="note">Loading…</li></ul>
     </div>
   </section>
 
@@ -664,23 +666,18 @@
 'use strict';
 
 /* ═══════════════════════════════════════════════════════
-   PROJECTS — edit this list to add or change a project.
-   It feeds BOTH the Projects page and the Projects list on
-   the home page, so the two cannot disagree.
+   PROJECTS come from cv-data/projects.tex, like every other
+   section — edit them in the CV, not here.
 
-   Required: title, link, year, funder.
-   Optional — a project with none of these renders as one
-   clean row (year | title — funder):
+   This is only for website extras a CV has no room for,
+   keyed by the project's name as it appears there:
 
-     desc:   'A short description. Basic HTML is allowed.',
-     videos: ['https://youtu.be/VIDEO_ID'],        // embedded inline
-     links:  [ {label:'Project site', href:'https://accurateproject.eu/'},
-               {label:'Deliverable',  href:'assets/projects/file.pdf', download:true} ]
+     ACCURATE: { desc:   'A short description. Basic HTML is allowed.',
+                 videos: ['https://youtu.be/VIDEO_ID'],        // embedded inline
+                 links:  [ {label:'Project site', href:'https://accurateproject.eu/'},
+                           {label:'Deliverable',  href:'assets/projects/file.pdf', download:true} ] }
 ═══════════════════════════════════════════════════════ */
-var PROJECTS = [
-  { title:'ACCURATE', link:'https://accurateproject.eu/',                   year:'2024–27', funder:'EU-funded' },
-  { title:'euroFMX',  link:'https://cordis.europa.eu/project/id/101299128', year:'2026–30', funder:'Horizon Europe' }
-];
+var PROJECT_EXTRAS = {};
 
 /* ═══════════════════════════════════════════════════════
    EVENT — the notice on the home page and the view behind it.
@@ -1130,11 +1127,13 @@ function renderPublications(entries) {
     (byKw[kw] = byKw[kw] || []).push(e);
   });
 
+  // The CV's sections, in the CV's order (main.tex).
   var sections = [
+    { kw:'J', group:'journal', prefix:'J', label:'Journal articles',     heading:'Journal articles' },
     { kw:'R', group:'working', prefix:'W', label:'Working papers',       heading:'Working papers' },
     { kw:'C', group:'conf',    prefix:'C', label:'Conference',           heading:'Peer-reviewed conference proceedings' },
-    { kw:'B', group:'book',    prefix:'B', label:'Books &amp; chapters', heading:'Books &amp; book chapters' },
-    { kw:'T', group:'talk',    prefix:'T', label:'Presentations',        heading:'Presentations' }
+    { kw:'T', group:'talk',    prefix:'T', label:'Presentations',        heading:'Presentations' },
+    { kw:'B', group:'book',    prefix:'B', label:'Books &amp; chapters', heading:'Books &amp; book chapters' }
   ];
 
   var avail = sections.filter(function (s) { return (byKw[s.kw] || []).length; });
@@ -1146,7 +1145,10 @@ function renderPublications(entries) {
       }).join('');
 
   var groups = avail.map(function (s) {
-    var list = byKw[s.kw].slice().sort(function (a, b) { return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0); });
+    // In the order written in ref.bib — the CV uses that order too (sorting=none), so the numbers match.
+    // Books before chapters, as the CV prints them.
+    var list = byKw[s.kw].slice();
+    if (s.kw === 'B') list = list.filter(function (e) { return e.type !== 'inbook'; }).concat(list.filter(function (e) { return e.type === 'inbook'; }));
     return '<section class="group" data-group="' + s.group + '">'
       + '<div class="group-head"><h2 class="group-title">' + s.heading + '</h2>'
       + '<span class="count" aria-label="' + list.length + ' entries">' + list.length + '</span></div>'
@@ -1171,23 +1173,41 @@ function ytEmbed(urlOrId) {
     + ' allowfullscreen></iframe></div>';
 }
 
-/* Same row grammar as every other list: year | project */
-function renderProjects() {
-  return PROJECTS.map(function (p) {
-    return rowHtml(yearHtml(p.year),
-      '<p class="row-title mixed"><a href="' + escAttr(p.link) + '" target="_blank" rel="noopener"><strong>' + p.title + '</strong></a>'
-      + (p.funder ? ' — ' + p.funder : '') + '</p>'
-      + (p.desc ? '<p class="row-desc">' + p.desc + '</p>' : '')
-      + (p.videos || []).map(ytEmbed).join('')
-      + linkRow(p.links || []));
+/* A project's first line is "<strong>Name</strong> — Funder"; the lines after
+   it ("My involvement: …") are shown under it. */
+function projectParts(e) {
+  var head = trimLine(e.lines[0] || '');
+  var cut = head.indexOf('</strong>');
+  return {
+    head: head,
+    name: cut < 0 ? head : head.slice(0, cut + 9),
+    after: cut < 0 ? '' : head.slice(cut + 9).replace(/^\s+/, ''),
+    key: head.replace(/<[^>]+>/g, '').split(/\s+[—,]/)[0].trim(),
+    rest: e.lines.slice(1).map(trimLine).filter(Boolean)
+  };
+}
+
+/* The Projects page: the same row grammar as every other list, period | project */
+function renderProjects(entries) {
+  return entries.map(function (e) {
+    var p = projectParts(e), x = PROJECT_EXTRAS[p.key] || {};
+    return rowHtml(yearHtml(e.year),
+      '<p class="row-title mixed">' + p.head + '</p>'
+      + p.rest.map(function (l) { return '<p class="row-meta">' + l + '</p>'; }).join('')
+      + (x.desc ? '<p class="row-desc">' + x.desc + '</p>' : '')
+      + (x.videos || []).map(ytEmbed).join('')
+      + linkRow(x.links || []));
   }).join('');
 }
 
-function renderProjectsHome() {
-  return PROJECTS.map(function (p) {
-    var meta = [p.funder, p.year].filter(Boolean).join(', ');
-    return '<li><a href="' + escAttr(p.link) + '" target="_blank" rel="noopener">' + p.title + '</a>'
-      + (meta ? ' <span class="meta">— ' + meta + '</span>' : '') + '</li>';
+/* The home page: "Name — Funder, period", then the lines under it */
+function renderProjectsHome(entries) {
+  return entries.map(function (e) {
+    var p = projectParts(e);
+    // A period such as 12.2023–11.2026 stays on one line: split at its dash it reads as two dates.
+    var period = '<span class="nobr">' + yearHtml(e.year) + '</span>';
+    return '<li>' + p.name + ' <span class="meta">' + (p.after ? p.after + ', ' : '— ') + period + '</span>'
+      + p.rest.map(function (l) { return '<span class="meta sub">' + l + '</span>'; }).join('') + '</li>';
   }).join('');
 }
 
@@ -1235,10 +1255,6 @@ function table(text) {
 }
 
 function init() {
-  // ── Projects (no file to wait for) ──
-  $('projects-content').innerHTML = renderProjects();
-  $('projects-home').innerHTML = renderProjectsHome();
-
   // Fetch all files from cv-data/ in parallel
   Promise.all([
     loadFile('cv-data/interest.tex'),
@@ -1248,8 +1264,13 @@ function init() {
     loadFile('cv-data/exp_other.tex'),
     loadFile('cv-data/awards.tex'),
     loadFile('cv-data/service.tex'),
-    loadFile('cv-data/ref.bib')
+    loadFile('cv-data/ref.bib'),
+    loadFile('cv-data/projects.tex')
   ]).then(function (f) {
+    // ── Projects ──
+    fill('projects-home', f[8], function (text) { return { html: renderProjectsHome(groupRows(parseLongtable(text))) }; });
+    fill('projects-content', f[8], function (text) { return { html: renderProjects(groupRows(parseLongtable(text))) }; });
+
     // ── Interests ──
     fill('interests-home', f[0], function (text) {
       return { html: parseLongtable(text).map(function (r) { return '<li>' + r.content + '</li>'; }).join('') };

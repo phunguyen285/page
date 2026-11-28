@@ -1,38 +1,62 @@
-% HOW TO USE WITH THIS CV FORMAT
-% -----------------------------
-% 1. Mark items with a "keyword" that specifies the type of item they will be grouped by within the CV
-% 2. Call \printbibliography in main.tex with the class ('article', 'misc', etc.) and keyword to "select" only the items you want for that group of items
+% PUBLICATIONS — read by the CV (main.tex) and by the website.
+% ------------------------------------------------------------
+% 1. "keywords" decides the section:
+%      J journal articles · R working papers · C conference proceedings
+%      T presentations     · B books and book chapters
+% 2. ORDER: within each section, entries appear in the order they are
+%    written here — in the CV and on the website alike, so the numbering
+%    (J1, W1, C1 …) is the same in both. Put the newest first.
+% 3. Self-author: \textbf{Nguyen, P.}   Equal contribution: $^{\dagger}$
+% 4. pdf={assets/papers/file.pdf} adds View/Download links on the website;
+%    the CV ignores it.
 
 
-% Journals
-% ########################################################
-% @article{art1,
-    author={\textbf{Smith, John R.} and Brown, Michael and Yang, Steven},
-    title = {{Paper Title Goes Here}},
-    journal = {Journal Title},
-    volume = {1},
-    number = {1},
-    year = {2023},
-    url = {https://example.com},
-    keywords={J},
-    addendum = {\\ -- Add \textit{Extra Accolades} about \href{https://www.nature.com/Coolections/jhjibhhicg}{Your Article} \\ -- Write text here as normal LateX Allowing \href{https://example.com}{Special Formatting} \\ -- Best Paper Award (Conference XXX 2021)}
+% Journal articles
+% #########################################################
+
+@article{nguyen2026nexusTEM,
+    title={{Identifying Nexus Material Nodes in Integrated Firm-Product Supply Chain Networks}},
+    author={\textbf{Nguyen, P.} and Jackson, Ilya and Ivanov, Dmitry},
+    journal={IEEE Transactions on Engineering Management},
+    note={Accepted},
+    year={2026},
+    keywords={J}
 }
 
-% Include daggers like below to mark equal contribution!
-@article{art2,
-    author={\textbf{Guy$^{\dagger}$, Smart} and Gal$^{\dagger}$, Smart},
-    title = {{Paper Title Goes Here}},
-    journal = {Journal Title},
-    volume = {1},
-    number = {1},
-    year = {2023},
-    url = {https://example.com},
-    keywords={J}
-}'
+
+% Working papers
+% All of the non-standard items require the flexible "misc" class
+% #########################################################
+
+@misc{nguyenSynergyResilience,
+    title={Synergistic Effects of Combining Resilience Strategies in Supply Chains: An Empirically Grounded Simulation Study},
+    author={\textbf{Nguyen, P.} and Ivanov, Dmitry},
+    howpublished={Under Review},
+    year={n.d.},
+    keywords={R}
+}
+
+@misc{nguyenStressTestingVisibility,
+    title={Stress Testing Supply Networks under Limited Structural Visibility},
+    author={\textbf{Nguyen, P.} and Borodin, Valeria and Dolgui, Alexandre and Ivanov, Dmitry},
+    howpublished={In Preparation},
+    year={n.d.},
+    keywords={R}
+}
+
+@misc{wsc2026SimModel,
+    title={{Detailed Simulation Model: Supplementary Material for WSC 2026}},
+    author={\textbf{Nguyen, P.} and Ivanov, Dmitry},
+    howpublished={Winter Simulation Conference (WSC) 2026},
+    year={n.d.},
+    pdf={assets/papers/wsc-2026-simulation-model.pdf},
+    keywords={R}
+}
 
 
-% Conferences
-% ###########################################################
+% Conference proceedings
+% #########################################################
+
 @inproceedings{nguyen2024multilayerSCnetwork,
     title = {{Decomposing Supply Chain Complexity: A Multilayer Network Perspective.}},
     author = {\textbf{Nguyen, P.} and Dmitry Ivanov},
@@ -51,16 +75,6 @@
     keywords = {C}
 }
 
-@inproceedings{nguyen2023Semi-APMS,
-    title={{A Digital Twin-Based Approach to Reinforce Supply Chain Resilience: Simulation of Semiconductor Shortages}},
-    author={\textbf{Nguyen, P.} and Ivanov, Dmitry and Sgarbossa, Fabio},
-    booktitle={IFIP International Conference on Advances in Production Management Systems (APMS2023)},
-    pages={563--576},
-    year={2023},
-    organization={Springer},
-    keywords={C}
-}
-
 @inproceedings{MARTIGNAGO20241150,
     title = {{Network Science Indicators and Their Relationship with Performance During Disruptions: A Case Study}},
     author = {Michele Martignago and \textbf{Nguyen, P.} and Niloofar Katiraee and Martina Calzavara and Dmitry Ivanov},
@@ -73,37 +87,18 @@
     keywords = {C}
 }
 
-% Working papers
-% All of the non-standard items require the flexible "misc" class
-% #########################################################
-
-@misc{Working1,
-    title={Identifying Nexus Material Nodes in Product-Level Supply Chain Networks.},
-    author={\textbf{Nguyen, P.} and Jackson, Ilya and Ivanov, Dmitry},
-    howpublished={Under Review},
-    year={n.d.},
-    keywords={R}
-}
-
-@misc{Working2,
-    title={Rethinking Material Shortages: A U-Shaped Relationship Between Product-Based Network Embeddedness and Firm Resilience},
-    author={\textbf{Nguyen, P.} and Jackson, Ilya and Ivanov, Dmitry},
-    howpublished={In Progress},
-    year={n.d.},
-    keywords={R}
-}
-
-@misc{wsc2026SimModel,
-    title={{Detailed Simulation Model: Supplementary Material for WSC 2026}},
-    author={\textbf{Nguyen, P.} and Ivanov, Dmitry},
-    howpublished={Winter Simulation Conference (WSC) 2026},
-    year={n.d.},
-    pdf={assets/papers/wsc-2026-simulation-model.pdf},
-    keywords={R}
+@inproceedings{nguyen2023Semi-APMS,
+    title={{A Digital Twin-Based Approach to Reinforce Supply Chain Resilience: Simulation of Semiconductor Shortages}},
+    author={\textbf{Nguyen, P.} and Ivanov, Dmitry and Sgarbossa, Fabio},
+    booktitle={IFIP International Conference on Advances in Production Management Systems (APMS2023)},
+    pages={563--576},
+    year={2023},
+    organization={Springer},
+    keywords={C}
 }
 
 
-% Talks
+% Presentations
 % #########################################################
 
 @misc{Talk1,
@@ -125,49 +120,9 @@
 }
 
 
-% Posters
-% #########################################################
-@misc{Poster1,
-    title   = {{Poster Name here.}},
-    author  = {\textbf{Smith, John} and Author1, Co and Author2, Co},
-    howpublished={\ul{Another Cool Conference} (Cambridge, MA, USA)},
-    month    = jul,
-    year    = {2024},
-    keywords={P}
-}
-@misc{Poster2,
-    title   = {{Poster Name here.}},
-    author  = {\textbf{Smith, John} and Author1, Co and Author2, Co},
-    howpublished={\ul{Another Cool Conference} (Cambridge, MA, USA)},
-    month    = apr,
-    year    = {2023},
-    keywords={P}
-}
-
-
-
-
-% Demonstrations and Tutorials
+% Books and book chapters (in the CV, books are listed before chapters)
 % #########################################################
 
-@misc{demo1,
-    author = {\textbf{Smith, John}},
-    title = {Exciting demonstration.},
-    howpublished = {\ul{Another Cool Conference} Workshop on Technical Things (Cambridge, MA, USA)},
-    month = apr,
-    year = {2022},
-    keywords ={D}
-}
-@misc{demo2,
-    author = {\textbf{Smith, John}},
-    title = {CoVaxxy: Linking COVID-19 vaccine adoption and online (mis)information.},
-    note = {Include links this way for the \href{https://example.com}{Cool Organization}},
-    month = jun,
-    year = {2021},
-    keywords ={D}
-}
-
-% Books
 @book{bookIntroSim,
     author={Dmitry Ivanov and William P. Millhiser and \textbf{Nguyen, P.}},
     title={{Introduction to Operations and Supply Chain Simulation with AnyLogic.}},
@@ -188,5 +143,3 @@
     publisher = {Elsevier},
     keywords ={B}
 }
-
-

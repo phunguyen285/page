@@ -42,7 +42,7 @@
     maxbibnames=99,
     maxcitenames=99,
     defernumbers=true,
-    sorting=ydnt,
+    sorting=none, % entries appear in the order written in ref.bib, as on the website
     style=nature
 ]{biblatex}
 \addbibresource{ref.bib} 
@@ -125,6 +125,13 @@
 \input{exp_research.tex}
 \vspace{-.75em}
 
+% Projects (projects.tex) — the website always shows them.
+% Remove the % signs below to show them in the CV as well.
+% \pdfbookmark[1]{Projects}{projects}
+% \section*{Projects}
+% \label{projects}
+% \input{projects.tex}
+
 \pdfbookmark[1]{Professional Experience}{exp_professional}
 \section*{Professional Experience}
 \label{exp_professional}
@@ -147,18 +154,19 @@ $\dagger$ Equal contribution
 \normalsize
 
 
-% \pdfbookmark[2]{Journal Articles}{journal-article}
-% \subsection*{Journal Articles}
-% \label{journal-article}
-% \newrefcontext[labelprefix=J] % Will prefix bibliography numbers with this letter
-% Ensures publications which are not cited in the document are included in the above sections
+% Ensures publications which are not cited in the document are included in the sections below
 \nocite{*} % Ensures uncited items are included
-% \printbibliography[
-%     type=article, % Only include @article ref.bib items
-%     heading=none, % Do not include header. Gives us more control.
-%     resetnumbers=true, % Start item counter from zero
-%     keyword=J % Include items in ref.bib with keyword={J}
-% ]
+
+\pdfbookmark[2]{Journal Articles}{journal-article}
+\subsection*{Journal Articles}
+\label{journal-article}
+\newrefcontext[labelprefix=J] % Will prefix bibliography numbers with this letter
+\printbibliography[
+    type=article, % Only include @article ref.bib items
+    heading=none, % Do not include header. Gives us more control.
+    resetnumbers=true, % Start item counter from zero
+    keyword=J % Include items in ref.bib with keyword={J}
+]
 
 \pdfbookmark[2]{Working Papers}{working-papers}
 \subsection*{Working papers}
