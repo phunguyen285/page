@@ -19,7 +19,7 @@
        …/#publications never flashes the home page first. -->
   <script>
     (function () {
-      var views = ['home', 'publications', 'projects', 'experience', 'awards', 'contact'];
+      var views = ['home', 'publications', 'projects', 'experience', 'awards', 'contact', 'wsc2026'];
       var h = '';
       try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) {}
       document.documentElement.setAttribute('data-view', views.indexOf(h) > -1 ? h : 'home');
@@ -133,7 +133,7 @@
     [hidden]{display:none!important}
 
     /* The interface is set in the sans; everything else inherits the serif. */
-    .bar,.role,.row-key,.count,.tab,.act,.foot,.note,.footnote,.skip,.noscript{
+    .bar,.role,.row-key,.count,.tab,.act,.notice,.foot,.note,.footnote,.skip,.noscript{
       font-family:var(--sans);letter-spacing:-.006em;
       font-feature-settings:"cv11","ss01","ss03","cv02","cv04","calt","rlig"}
 
@@ -238,9 +238,37 @@
     html[data-view="projects"] #view-projects,
     html[data-view="experience"] #view-experience,
     html[data-view="awards"] #view-awards,
-    html[data-view="contact"] #view-contact{display:block;animation:view-in .16s ease-out both}
+    html[data-view="contact"] #view-contact,
+    html[data-view="wsc2026"] #view-wsc2026{display:block;animation:view-in .16s ease-out both}
     @keyframes view-in{from{opacity:0}to{opacity:1}}
-    .page{padding-top:32px;padding-bottom:56px;padding-top:clamp(28px,7vw,56px);padding-bottom:clamp(48px,11vw,88px)}
+    .page{position:relative;padding-top:32px;padding-bottom:56px;padding-top:clamp(28px,7vw,56px);padding-bottom:clamp(48px,11vw,88px)}
+
+    /* ── Home: a notice for visitors arriving from a conference ─────────── */
+    /* One line, marked by the accent rule on its left. The whole line is the
+       link, so on a phone it is one large target directly under the bar —
+       which is where someone who scans the QR code on a poster arrives. */
+    .notice{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:48px;
+      margin-bottom:22px;margin-bottom:clamp(20px,5.5vw,32px);padding:6px 0 6px 14px;border-left:2px solid var(--red);
+      font-size:14.5px;line-height:1.45}
+    main a.notice,main a.notice:hover{color:var(--ink);text-decoration:none}
+    .notice-q{font-weight:600}
+    .notice-cta{display:inline-flex;align-items:center;gap:6px;font-weight:500;
+      text-decoration:underline;text-decoration-color:var(--red-soft);text-decoration-thickness:1px;text-underline-offset:3px;
+      transition:color .2s var(--ease),text-decoration-color .2s var(--ease)}
+    .notice-cta .i{width:15px;height:15px;transition:transform .2s var(--ease)}
+    .notice:hover .notice-cta{color:var(--red);text-decoration-color:var(--red)}
+    .notice:hover .i{transform:translateX(3px)}
+
+    /* ── Home: the background figure ───────────────────────────────────── */
+    /* The three-layer network, with no caption: it is a background, not a
+       chart. The script sets it in free space — in the page margin beside
+       the column on a wide screen, beside the name on a narrower one — and
+       leaves it out where there is none, which is every phone. */
+    #view-home{position:relative}
+    .figure{display:none;position:absolute;left:0;top:0;pointer-events:none}
+    @media (min-width:768px){
+      .figure{display:block}
+    }
 
     /* ── Home: who this is ─────────────────────────────────────────────── */
     /* Phone: the photo sits beside the name, the rest runs full width.
@@ -343,6 +371,12 @@
       .contact .row.top{align-items:baseline}
     }
 
+    /* The poster: as large as the column or the window allows, whichever is
+       smaller, so a tall poster is seen whole before it is opened. */
+    .poster{padding-top:16px;border-top:1px solid var(--hair)}
+    .poster img{max-width:100%;max-height:82vh;width:auto;height:auto;border:1px solid var(--hair);border-radius:var(--radius);background:#fafafa}
+    .poster .row-links{margin-top:6px}
+
     .note{padding:16px 0;font-size:13px;color:var(--muted)}
     .footnote{margin-top:14px;font-size:12.5px;color:var(--muted)}
     .page-foot{margin-top:18px}
@@ -427,7 +461,17 @@
 
   <!-- ═══ HOME ═══ -->
   <section class="view" id="view-home" aria-labelledby="h-home">
+    <canvas class="figure" id="figure" aria-hidden="true"></canvas>
     <div class="wrap page">
+      <!-- The notice for a conference. The QR code on the poster opens this
+           page, so this line is the first thing its visitors see. To retire
+           it, delete this <a>; the view behind it is #view-wsc2026 below.
+           Its address here is the PDF it names, for a browser without
+           JavaScript; the script points it at the view instead. -->
+      <a class="notice" id="notice" href="assets/papers/wsc-2026-simulation-model.pdf">
+        <span class="notice-q">Visiting from WSC 2026?</span>
+        <span class="notice-cta"><span id="notice-cta">See the supplementary material</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </a>
       <div class="intro">
         <div class="portrait">
           <span class="portrait-fallback" aria-hidden="true">PN</span>
@@ -573,6 +617,32 @@
     </div>
   </section>
 
+
+  <!-- ═══ WSC 2026 ═══
+       Not in the menu: reached from the notice on the home page, or directly
+       at …/#wsc2026. The poster section appears once a poster file is in
+       assets/posters/ (see the README there). -->
+  <section class="view" id="view-wsc2026" aria-labelledby="h-wsc2026">
+    <div class="wrap page">
+      <header class="page-head">
+        <h1 class="title" id="h-wsc2026" tabindex="-1">WSC 2026</h1>
+        <p class="lead">Material for the Winter Simulation Conference 2026.</p>
+      </header>
+      <section class="group" id="poster" hidden>
+        <div class="group-head"><h2 class="group-title">Poster</h2></div>
+        <div class="poster">
+          <a id="poster-frame" href="#wsc2026" target="_blank" rel="noopener" aria-label="Poster presented at the Winter Simulation Conference 2026 — open full size" hidden><img id="poster-img" alt="Poster presented at the Winter Simulation Conference 2026"></a>
+          <div id="poster-links"></div>
+        </div>
+      </section>
+      <section class="group">
+        <div class="group-head"><h2 class="group-title">Supplementary material</h2></div>
+        <ul class="rows" id="event-related"><li class="note">Loading…</li></ul>
+      </section>
+      <p class="page-foot">Questions and comments are welcome: <a href="mailto:phu.nguyen@hwr-berlin.de">phu.nguyen@hwr-berlin.de</a></p>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot">
@@ -606,6 +676,30 @@ var PROJECTS = [
   { title:'euroFMX',  link:'https://cordis.europa.eu/project/id/101299128', year:'2026–30', funder:'Horizon Europe' }
 ];
 
+/* ═══════════════════════════════════════════════════════
+   EVENT — the notice on the home page and the view behind it.
+
+   The poster's QR code opens the home page, so the notice
+   there is what its visitors see first. It reads "See the
+   supplementary material" until a poster file exists at one
+   of the two paths below, and "See my poster" from then on:
+   uploading the file is the whole job.
+
+     image — a picture of the poster, shown on the page (a
+             phone shows a picture at once; a PDF it may
+             only offer to download)
+     pdf   — the original, offered for download
+     related — ref.bib keys listed under the poster
+═══════════════════════════════════════════════════════ */
+var EVENT = {
+  view:    'wsc2026',
+  image:   'assets/posters/wsc-2026-poster.jpg',
+  pdf:     'assets/posters/wsc-2026-poster.pdf',
+  related: ['wsc2026SimModel']
+};
+
+var refigure = function () {};               // re-places the background figure; set up at the end of the script
+
 var root = document.documentElement;
 function $(id) { return document.getElementById(id); }
 function each(list, fn) { Array.prototype.forEach.call(list, fn); }
@@ -619,9 +713,9 @@ $('yr').textContent = new Date().getFullYear();
    be shared and bookmarked, and the browser's Back button
    moves between views instead of leaving the site.
 ═══════════════════════════════════════════════════════ */
-var VIEWS = ['home', 'publications', 'projects', 'experience', 'awards', 'contact'];
+var VIEWS = ['home', 'publications', 'projects', 'experience', 'awards', 'contact', 'wsc2026'];
 var VIEW_TITLES = { publications:'Publications', projects:'Projects', experience:'Experience',
-                    awards:'Awards & honors', contact:'Contact' };
+                    awards:'Awards & honors', contact:'Contact', wsc2026:'WSC 2026' };
 var BASE_TITLE = document.title;
 var bar = $('bar'), menuBtn = $('menu-btn'), scrim = $('scrim');
 var navLinks = document.querySelectorAll('#nav a');
@@ -658,6 +752,8 @@ function render(view) {
   });
   document.title = view === 'home' ? BASE_TITLE : VIEW_TITLES[view] + ' · ' + BASE_TITLE;
   setMenu(false);
+  if (view === EVENT.view) showPoster();
+  if (view === 'home') refigure();
 }
 
 function route(initial) {
@@ -983,7 +1079,7 @@ function linkRow(links) {
   }).join('') + '</p>';
 }
 
-function renderPubEntry(e, prefix, num) {
+function renderPubEntry(e) {
   function field(v) { return cleanTex(v || '').replace(/\.$/, ''); }
   var title   = field(e.title);
   var authors = formatAuthors(e.author || '');
@@ -1014,7 +1110,7 @@ function renderPubEntry(e, prefix, num) {
   var links = pdf ? linkRow([{ label: 'View PDF', href: pdf }, { label: 'Download', href: pdf, download: true }]) : '';
 
   // The label is set like a citation key: [W1], [C3].
-  return rowHtml('[' + prefix + num + ']',
+  return rowHtml(e.label || '',
     '<h3 class="row-title">' + titleLink + '</h3>'
     + (authors ? '<p class="row-meta">' + authors + '</p>' : '')
     + (venue   ? '<p class="row-meta">' + venue + '</p>' : '')
@@ -1048,7 +1144,10 @@ function renderPublications(entries) {
     return '<section class="group" data-group="' + s.group + '">'
       + '<div class="group-head"><h2 class="group-title">' + s.heading + '</h2>'
       + '<span class="count" aria-label="' + list.length + ' entries">' + list.length + '</span></div>'
-      + '<ul class="rows">' + list.map(function (e, i) { return renderPubEntry(e, s.prefix, i + 1); }).join('') + '</ul>'
+      + '<ul class="rows">' + list.map(function (e, i) {
+          e.label = '[' + s.prefix + (i + 1) + ']';         // kept on the entry: the event view cites it by the same label
+          return renderPubEntry(e);
+        }).join('') + '</ul>'
       + '</section>';
   }).join('');
 
@@ -1163,16 +1262,378 @@ function init() {
     // ── Publications ──
     if (f[7] === null) {
       $('pub-content').innerHTML = '<p class="note">' + FAILED + '</p>';
+      $('event-related').innerHTML = '<li class="note">' + FAILED + '</li>';
     } else {
-      var pubs = renderPublications(parseBib(f[7]));
+      var entries = parseBib(f[7]);
+      var pubs = renderPublications(entries);
       $('pub-filters').innerHTML = pubs.filters;
       $('pub-content').innerHTML = pubs.groups;
+      // ── The event view lists the same entries, by key ──
+      $('event-related').innerHTML = entries.filter(function (e) { return EVENT.related.indexOf(e.key) > -1; })
+        .map(renderPubEntry).join('') || '<li class="note">Nothing here yet.</li>';
     }
   });
 }
 
+/* ═══════════════════════════════════════════════════════
+   THE EVENT: is there a poster yet?
+═══════════════════════════════════════════════════════ */
+function exists(url) {
+  return fetch(url, { method: 'HEAD' })
+    .then(function (r) { return r.ok; })
+    .catch(function () { return false; });
+}
+
+var posterSrc = null;                        // set once a picture is known to exist
+/* The picture is fetched when its view is opened, not before: a visitor who
+   never opens the poster should not pay for it on a phone connection. */
+function showPoster() {
+  if (!posterSrc) return;
+  $('poster-img').src = posterSrc;
+  posterSrc = null;
+}
+
+function initEvent() {
+  var notice = $('notice');
+  if (!notice) return;                       // the notice has been retired; the view still works at its address
+  notice.setAttribute('href', '#' + EVENT.view);
+  Promise.all([exists(EVENT.image), exists(EVENT.pdf)]).then(function (has) {
+    var image = has[0], pdf = has[1];
+    if (!image && !pdf) return;              // no poster uploaded yet: the notice keeps its first wording
+    var links = [];
+    if (image) {
+      posterSrc = EVENT.image;
+      $('poster-frame').href = EVENT.image;
+      $('poster-frame').hidden = false;
+      links.push({ label: 'Open full size', href: EVENT.image });
+    } else {
+      links.push({ label: 'Open the poster (PDF)', href: EVENT.pdf });
+    }
+    if (pdf) links.push({ label: 'Download PDF', href: EVENT.pdf, download: true });
+    $('poster-links').innerHTML = linkRow(links);
+    $('poster').hidden = false;
+    $('notice-cta').textContent = 'See my poster';
+    if (shown === EVENT.view) showPoster();
+    refigure();                              // the notice's wording changed, and with it the free space
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   THE BACKGROUND FIGURE
+   The three-layer supply network — firm, product, process —
+   with a disruption walking it one hop at a time: the ripple
+   effect. Taken from SuReSuite's About page
+   (src/components/about/HeroLattice.tsx) and drawn here as a
+   background: no caption, no legend. The fixed seed and the
+   closed tour are deliberate — every visitor sees the same
+   walk, and it loops without a jump.
+═══════════════════════════════════════════════════════ */
+function figure(cvs) {
+  if (!cvs || !cvs.getContext) return null;
+  var LAYERS = ['#e0930b', '#7c3aed', '#14b8c4'];
+  var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var SIZES = [5, 4, 3], OFF = [0, 25, 41];
+  var NODE_ALPHA = [1, 0.92, 0.84], EDGE_ALPHA = [0.13, 0.11, 0.09];
+  var STEP = 1.2;   // seconds per hop — unhurried: it sits beside text someone is reading
+  var TAIL = 6;     // hops that stay warm, and the no-revisit window
+
+  // ── Topology and the walk: fixed, so they are built once ──
+  var meta = [];
+  for (var L = 0; L < 3; L++) {
+    for (var i = 0; i < SIZES[L]; i++) for (var j = 0; j < SIZES[L]; j++) meta.push({ L: L, i: i, j: j });
+  }
+  function key(l, a, b) { return OFF[l] + a * SIZES[l] + b; }
+  // adjacency: 4-neighbour inside a plane, plus the single (1,1) door
+  function nb(k) {
+    var n = meta[k], s = SIZES[n.L], out = [];
+    if (n.i > 0) out.push(key(n.L, n.i - 1, n.j));
+    if (n.i < s - 1) out.push(key(n.L, n.i + 1, n.j));
+    if (n.j > 0) out.push(key(n.L, n.i, n.j - 1));
+    if (n.j < s - 1) out.push(key(n.L, n.i, n.j + 1));
+    if (n.i === 1 && n.j === 1) {
+      if (n.L > 0) out.push(key(n.L - 1, 1, 1));
+      if (n.L < 2) out.push(key(n.L + 1, 1, 1));
+    }
+    return out;
+  }
+  var srcIdx = key(0, 0, 0);
+  var homeHop = meta.map(function () { return Infinity; });
+  homeHop[srcIdx] = 0;
+  var ring = [srcIdx];
+  while (ring.length) {
+    var next = [];
+    ring.forEach(function (u) {
+      nb(u).forEach(function (v) {
+        if (homeHop[v] === Infinity) { homeHop[v] = homeHop[u] + 1; next.push(v); }
+      });
+    });
+    ring = next;
+  }
+  var seed = 20240601;
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  function pick(a) { return a[Math.min(a.length - 1, Math.floor(rnd() * a.length))]; }
+  function dd(k) { return Math.abs(meta[k].i - 1) + Math.abs(meta[k].j - 1); }
+  function inPlane(k, l) { return nb(k).filter(function (o) { return meta[o].L === l; }); }
+
+  var walk = [srcIdx];
+  function cur() { return walk[walk.length - 1]; }
+  function wander(l, count) {
+    for (var s = 0; s < count; s++) {
+      var opts = inPlane(cur(), l);
+      if (!opts.length) return;
+      var recent = walk.slice(Math.max(0, walk.length - TAIL), walk.length - 1);
+      var pool = opts.filter(function (o) { return recent.indexOf(o) < 0; });
+      walk.push(pick(pool.length ? pool : opts));
+    }
+  }
+  function toDoor(l) {
+    for (var g = 0; dd(cur()) > 0 && g < 12; g++) {
+      var here = cur();
+      var opts = inPlane(here, l).filter(function (o) { return dd(o) < dd(here); });
+      if (!opts.length) return;
+      walk.push(pick(opts));
+    }
+  }
+  function cross(l) { walk.push(key(l, 1, 1)); }
+
+  wander(0, 7); toDoor(0); cross(1);
+  wander(1, 5); toDoor(1); cross(2);
+  wander(2, 5); toDoor(2); cross(1);
+  wander(1, 4); toDoor(1); cross(0);
+  wander(0, 6); toDoor(0); cross(1);
+  wander(1, 5); toDoor(1); cross(2);
+  wander(2, 4); toDoor(2); cross(1);
+  wander(1, 4); toDoor(1); cross(0);
+  for (var g = 0; homeHop[cur()] > 1 && g < 24; g++) {
+    var here = cur();
+    var opts = nb(here).filter(function (o) { return homeHop[o] === homeHop[here] - 1; });
+    if (!opts.length) break;
+    walk.push(pick(opts));
+  }
+  var WALK = walk.length;
+  function ekey(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
+
+  /* ── Where it goes ──
+     Everything is measured in one unit, `ux`: the spacing between two nodes.
+     The figure as drawn — nodes plus the faint outline of each plane — is
+     BOX_W units wide and BOX_H tall. It may never sit under a word, so it is
+     placed by measuring the copy and taking the larger of two free places:
+       A. the page margin to the right of the column (wide screens), or
+       B. the top-right corner of the column, beside the notice and the name
+          and above the introduction (narrower screens).
+     Where neither fits a figure of at least MIN, there is no figure. */
+  var view = cvs.parentNode;
+  var BOX_W = 9.1, BOX_H = 7.5;
+  var PAD = 8;       // room for the node squares and the slow drift
+  var MIN = 13, MAX = 40;
+  var ux = 0;        // 0 while there is no room
+
+  function box(el) {
+    var r;
+    if (/\b(notice|name|role)\b/.test(el.className) && document.createRange) {
+      var range = document.createRange();          // the words themselves, not the full-width block
+      range.selectNodeContents(el);
+      r = range.getBoundingClientRect();
+    } else {
+      r = el.getBoundingClientRect();
+    }
+    return r;
+  }
+  function place() {
+    if (!window.matchMedia || !window.matchMedia('(min-width:768px)').matches) return null;
+    var v = view.getBoundingClientRect();
+    var wrap = view.querySelector('.wrap'), intro = view.querySelector('.intro'), bio = view.querySelector('.bio');
+    if (!v.width || !v.height || !wrap || !intro || !bio) return null;        // the home view is not on screen
+    var colRight = wrap.getBoundingClientRect().right - v.left - parseFloat(getComputedStyle(wrap).paddingRight);
+    var boxes = [];
+    each(view.querySelectorAll('.notice,.portrait,.name,.role,.bio,.links .act'), function (el) {
+      var r = box(el);
+      if (r.width && r.height) boxes.push({ r: r.right - v.left, t: r.top - v.top, b: r.bottom - v.top });
+    });
+    var best = null;
+
+    // A. the margin: left edge 40px off the column, top node level with the photo
+    var mLeft = colRight + 40, mRight = v.width - 24;
+    var uxA = Math.min((mRight - mLeft) / BOX_W, MAX);
+    if (uxA >= MIN) best = { ux: uxA, left: mLeft, top: intro.getBoundingClientRect().top - v.top - uxA * 0.275 };
+
+    // B. the corner: from just under the bar down to the introduction
+    var y0 = 16, y1 = bio.getBoundingClientRect().top - v.top - 12;
+    var left = 0;
+    boxes.forEach(function (b) { if (b.t < y1 && b.b > y0) left = Math.max(left, b.r); });
+    var uxB = Math.min((colRight - left - 28) / BOX_W, (y1 - y0) / BOX_H, MAX);
+    if (uxB >= MIN && (!best || uxB > best.ux)) {
+      best = { ux: uxB, left: colRight - uxB * BOX_W, top: y0 + (y1 - y0 - uxB * BOX_H) / 2 };
+    }
+    return best;
+  }
+
+  function paint(t) {
+    if (!ux) return;
+    var W = cvs.clientWidth, H = cvs.clientHeight;
+    if (!W || !H) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+    }
+    var ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var uy = ux * 0.5, gap = ux * 1.97;
+    var cx = PAD + ux * 4.55, cy = PAD + ux * 2.275;
+    var drift = ux * 5;
+    var sway = Math.sin(t / 31) * drift * 0.018;
+
+    var nodes = meta.map(function (n) {
+      var c = (SIZES[n.L] - 1) / 2;
+      return {
+        L: n.L,
+        x: cx + ((n.i - c) - (n.j - c)) * ux + sway,
+        y: cy + ((n.i - c) + (n.j - c)) * uy + n.L * gap - Math.cos(t / 27 + n.L) * drift * 0.012
+      };
+    });
+    function at(l, a, b) { return nodes[key(l, a, b)]; }
+
+    // negative-safe: the first frame's stamp can precede t0
+    var tw = Math.max(0, t);
+    var step = ((Math.floor(tw / STEP) % WALK) + WALK) % WALK;
+    var p = (tw / STEP) % 1;
+
+    var nodeHeat = nodes.map(function () { return 0; });
+    var edgeHeat = {};
+    for (var s = 0; s <= TAIL; s++) {
+      var si = (step - s + WALK) % WALK;         // wraps: the tour is closed
+      var decay = Math.exp(-(s + p) / 2.2);
+      nodeHeat[walk[si]] = Math.max(nodeHeat[walk[si]], decay);
+      var k = ekey(walk[si], walk[(si + 1) % WALK]);
+      var amt = s === 0 ? Math.min(1, p * 1.7) : Math.exp(-(s - 1 + p) / 2);
+      edgeHeat[k] = Math.max(edgeHeat[k] || 0, amt);
+    }
+
+    // layer focus: the plane holding the disruption lifts, the others recede
+    var dim = 0.4;
+    var rawFocus = [0, 0, 0];
+    nodes.forEach(function (n, idx) { rawFocus[n.L] = Math.max(rawFocus[n.L], nodeHeat[idx]); });
+    var top = Math.max(rawFocus[0], rawFocus[1], rawFocus[2], 1e-4);
+    function vis(l) { return dim + (1 - dim) * (rawFocus[l] / top); }
+
+    // faint tinted plane per layer
+    var l, sz, v;
+    for (l = 0; l < 3; l++) {
+      sz = SIZES[l]; v = vis(l);
+      var corners = [at(l, 0, 0), at(l, sz - 1, 0), at(l, sz - 1, sz - 1), at(l, 0, sz - 1)];
+      var mx = 0, my = 0;
+      corners.forEach(function (n) { mx += n.x / 4; my += n.y / 4; });
+      var grow = 1 + (ux * 0.55) / Math.max(1, ux * (sz - 1));
+      ctx.beginPath();
+      corners.forEach(function (n, q) {
+        var x = mx + (n.x - mx) * grow, y = my + (n.y - my) * grow;
+        if (q === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.globalAlpha = 0.014 * v; ctx.fillStyle = LAYERS[l]; ctx.fill();
+      ctx.globalAlpha = 0.06 * v; ctx.strokeStyle = LAYERS[l]; ctx.lineWidth = 0.75; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.lineCap = 'round';
+    function edge(l2, a, b, v2) {
+      ctx.lineWidth = 0.75;
+      ctx.strokeStyle = 'rgba(23,23,23,' + (EDGE_ALPHA[l2] * v2).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); ctx.stroke();
+      var h = (edgeHeat[ekey(a, b)] || 0) * v2;
+      if (h > 0.02) {
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(191,35,48,' + Math.min(0.95, 1.5 * h).toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); ctx.stroke();
+      }
+    }
+    for (l = 0; l < 3; l++) {
+      sz = SIZES[l]; v = vis(l);
+      for (var a = 0; a < sz; a++) for (var b = 0; b < sz; b++) {
+        if (a < sz - 1) edge(l, key(l, a, b), key(l, a + 1, b), v);
+        if (b < sz - 1) edge(l, key(l, a, b), key(l, a, b + 1), v);
+      }
+    }
+
+    nodes.forEach(function (n, idx) {
+      var nv = vis(n.L);
+      ctx.globalAlpha = Math.min(1, NODE_ALPHA[n.L] * nv);
+      ctx.fillStyle = LAYERS[n.L];
+      ctx.fillRect(n.x - 2.2, n.y - 2.2, 4.4, 4.4);
+      ctx.globalAlpha = 1;
+      var h = nodeHeat[idx] * nv;
+      if (h > 0.03) {
+        ctx.fillStyle = 'rgba(191,35,48,' + (0.95 * h).toFixed(3) + ')';
+        ctx.fillRect(n.x - 2.6, n.y - 2.6, 5.2, 5.2);
+      }
+    });
+
+    // the disruption itself, riding the hop it is making now
+    var na = nodes[walk[step]], nbb = nodes[walk[(step + 1) % WALK]];
+    if (na && nbb) {
+      var e = p * p * (3 - 2 * p);
+      var fade = Math.sin(Math.min(1, p) * Math.PI) * vis(p < 0.5 ? na.L : nbb.L);
+      ctx.fillStyle = 'rgba(191,35,48,' + (0.85 * fade).toFixed(3) + ')';
+      ctx.fillRect(na.x + (nbb.x - na.x) * e - 1.6, na.y + (nbb.y - na.y) * e - 1.6, 3.2, 3.2);
+    }
+  }
+
+  // ── Run only while the figure is on screen; hold still if asked to ──
+  var raf = 0, running = false, t0 = 0, last = 0;
+  function now() { return t0 ? Math.max(0, (performance.now() - t0) / 1000) : 0; }
+  function frame(stamp) {
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    if (stamp - last < 32) return;             // ~30 frames a second is plenty for one hop every 1.2s
+    last = stamp;
+    paint(Math.max(0, (stamp - t0) / 1000));
+  }
+  function start() {
+    if (still || running || !ux) return;
+    running = true;
+    if (!t0) t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+
+  /* Measure, then size and move the canvas to the figure's own box — a few
+     hundred pixels square, rather than a canvas the size of the page. */
+  function replace() {
+    var g = place();
+    ux = g ? g.ux : 0;
+    cvs.hidden = !g;
+    if (!g) { stop(); return; }
+    cvs.style.left = Math.round(g.left - PAD) + 'px';
+    cvs.style.top = Math.round(g.top - PAD) + 'px';
+    cvs.style.width = Math.round(g.ux * BOX_W + PAD * 2) + 'px';
+    cvs.style.height = Math.round(g.ux * BOX_H + PAD * 2) + 'px';
+    paint(still ? 3.2 : now());
+  }
+
+  if ('IntersectionObserver' in window) {
+    // The strip under the sticky bar does not count as "on screen".
+    new IntersectionObserver(function (entries) {
+      if (entries[entries.length - 1].isIntersecting) start(); else stop();
+    }, { rootMargin: '-' + (bar.offsetHeight + 8) + 'px 0px 0px 0px' }).observe(cvs);
+  } else {
+    start();
+  }
+  // The copy moves when the window does, and again when the web fonts land.
+  window.addEventListener('resize', replace);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
+  var photo = view.querySelector('.portrait img');
+  if (photo && !photo.complete) photo.addEventListener('load', replace);
+  return replace;
+}
+
+try { refigure = figure($('figure')) || refigure; } catch (e) { console.warn('Background figure unavailable', e); }
 route(true);
 init();
+initEvent();
 
 })();
 </script>
