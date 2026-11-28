@@ -357,6 +357,8 @@
     .dash li + li{margin-top:5px}
     .dash li::before{content:"–";position:absolute;left:0;color:var(--muted)}
     .dash .meta{font-size:15.5px;color:var(--soft)}
+    .dash .sub{display:block;margin-top:1px}
+    .nobr{white-space:nowrap}
     .dash a{font-weight:600}
     @media (pointer:coarse){
       /* A list of links, tapped with a finger: each line gets its 44px. */
@@ -668,18 +670,22 @@
    It feeds BOTH the Projects page and the Projects list on
    the home page, so the two cannot disagree.
 
-   Required: title, link, year, funder.
+   Required: title, link, year (the project's period), funder.
    Optional — a project with none of these renders as one
-   clean row (year | title — funder):
+   clean row (period | title — funder):
 
+     note:   'My involvement: …' — one short line under the title,
+             on both the home page and the Projects page,
      desc:   'A short description. Basic HTML is allowed.',
      videos: ['https://youtu.be/VIDEO_ID'],        // embedded inline
      links:  [ {label:'Project site', href:'https://accurateproject.eu/'},
                {label:'Deliverable',  href:'assets/projects/file.pdf', download:true} ]
 ═══════════════════════════════════════════════════════ */
 var PROJECTS = [
-  { title:'ACCURATE', link:'https://accurateproject.eu/',                   year:'2024–27', funder:'EU-funded' },
-  { title:'euroFMX',  link:'https://cordis.europa.eu/project/id/101299128', year:'2026–30', funder:'Horizon Europe' }
+  { title:'ACCURATE', link:'https://accurateproject.eu/',                   year:'12.2024–11.2026', funder:'Horizon Europe',
+    note:'My involvement: 01.2025–11.2026' },
+  { title:'euroFMX',  link:'https://cordis.europa.eu/project/id/101299128', year:'06.2026–05.2030', funder:'Horizon Europe',
+    note:'My involvement: from 12.2026' }
 ];
 
 /* ═══════════════════════════════════════════════════════
@@ -1177,6 +1183,7 @@ function renderProjects() {
     return rowHtml(yearHtml(p.year),
       '<p class="row-title mixed"><a href="' + escAttr(p.link) + '" target="_blank" rel="noopener"><strong>' + p.title + '</strong></a>'
       + (p.funder ? ' — ' + p.funder : '') + '</p>'
+      + (p.note ? '<p class="row-meta">' + p.note + '</p>' : '')
       + (p.desc ? '<p class="row-desc">' + p.desc + '</p>' : '')
       + (p.videos || []).map(ytEmbed).join('')
       + linkRow(p.links || []));
@@ -1185,9 +1192,11 @@ function renderProjects() {
 
 function renderProjectsHome() {
   return PROJECTS.map(function (p) {
-    var meta = [p.funder, p.year].filter(Boolean).join(', ');
+    // A period such as 12.2024–11.2026 stays on one line: split at its dash it reads as two dates.
+    var meta = [p.funder, p.year ? '<span class="nobr">' + p.year + '</span>' : ''].filter(Boolean).join(', ');
     return '<li><a href="' + escAttr(p.link) + '" target="_blank" rel="noopener">' + p.title + '</a>'
-      + (meta ? ' <span class="meta">— ' + meta + '</span>' : '') + '</li>';
+      + (meta ? ' <span class="meta">— ' + meta + '</span>' : '')
+      + (p.note ? '<span class="meta sub">' + p.note + '</span>' : '') + '</li>';
   }).join('');
 }
 
